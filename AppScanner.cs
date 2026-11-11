@@ -32,6 +32,8 @@ class AppScanner
                         [PSCustomObject]@{
                             Name = $displayName
                             PackageName =$package.Name
+                            PackageFullName = $package.PackageFullName
+                            NonRemovable = $package.NonRemovable
                         }
                     }
                 )

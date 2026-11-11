@@ -2,6 +2,9 @@
 class App
 {
     public string Name { get; init; } = "";
-    public string PackageName { get; set; } = "";
-    public bool Selected { get; set;}
+    public string PackageName { get; init; } = "";
+    public string PackageFullName { get; init; } = "";
+
+    public bool NonRemovable { get; init; }
+    public bool Selected { get; set; }
 }

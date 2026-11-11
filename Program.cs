@@ -1,8 +1,14 @@
-﻿using System.Diagnostics;
-using System.Dynamic;
+﻿// Empty list of apps that holds all user apps
+using System.Linq.Expressions;
 
-// Empty list of apps that holds all user apps
-List<App> apps = await AppScanner.GetInstalledAppsAsync();
+List<App> installedApps = await AppScanner.GetInstalledAppsAsync();
+
+List<App> candidates = AppFilter.FilterApps(installedApps);
+
+foreach (App app in candidates)
+{
+    Console.WriteLine($"{app.Name} ({app.PackageName})");
+}
 
 while (true)
 {
@@ -19,15 +25,16 @@ while (true)
 
         while (true)
         {
-            // List out current apps
+            // List out current eligible apps
             Console.WriteLine("\nApplications:");
 
-            for (int i = 0; i < apps.Count; i++)
+            for (int i = 0; i < candidates.Count; i++)
             {
-                Console.WriteLine($"{i + 1}. {apps[i].Name} {apps[i].Selected}");
+                Console.WriteLine($"{i + 1}. {candidates[i].Name} {candidates[i].Selected}");
             }
 
             // Get user to pick which apps to remove
+            Console.WriteLine("0. Return To Mode Select");
             Console.WriteLine("Choose which applications to remove: ");
             string? listInput = Console.ReadLine();
 
@@ -47,26 +54,56 @@ while (true)
             {
                 break;
             }
-            else if (selection < 1 || selection > apps.Count)
+            else if (selection < 1 || selection > candidates.Count)
             {
                 Console.WriteLine("Invalid Input");
                 continue;
             }
             else
             {
-                apps[selection - 1].Selected = !apps[selection - 1].Selected;
-            } 
+                candidates[selection - 1].Selected = !candidates[selection - 1].Selected;
+            }
         }
     }
     else if (choice == "2")
     {
-        for (int i = apps.Count - 1; i >= 0; i--)
+        // Get all selected applications
+        List<App> selectedApps = candidates.Where(app => app.Selected).ToList();
+
+        if (selectedApps.Count == 0)
         {
-            if (apps[i].Selected == true)
+            Console.WriteLine("No applications selected.");
+            continue;
+        }
+
+        // Check eligibility and add to list
+        List<App> eligibleApps = [];
+
+        foreach (App app in selectedApps)
+        {
+            var eligibility = AppManager.CanRemove(app);
+            if (eligibility.Allowed)
             {
-                apps.RemoveAt(i);
+                eligibleApps.Add(app);
+                Console.WriteLine($"{app.Name}: {eligibility.Reason}");
+            }
+            else
+            {
+                Console.WriteLine($"{app.Name}: Not eligible({eligibility.Reason}).");
             }
         }
+
+        // Show the applications that could be removed
+        Console.WriteLine("\nRemoval preview:");
+
+        foreach (App app in eligibleApps)
+        {
+            Console.WriteLine($"- {app.Name}");
+        }
+
+        Console.WriteLine($"\n{eligibleApps.Count} application(s) eligible.");
+
+        // No applications are uninstalled
     }
     else if (choice == "3")
     {
