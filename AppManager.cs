@@ -73,7 +73,10 @@ class AppManager
                 exit 0
             }
             catch {
+                # Error handling messages
                 [Console]::Error.WriteLine($_.Exception.Message)
+                [Console]::Error.WriteLine($_.InvocationInfo.PositionMessage)
+                [Console]::Error.WriteLine($_.FullyQualifiedErrorId)
                 exit 1
             }
             """;
