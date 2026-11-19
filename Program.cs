@@ -1,6 +1,4 @@
 ﻿// Empty list of apps that holds all user apps
-using System.Linq.Expressions;
-
 List<App> installedApps = await AppScanner.GetInstalledAppsAsync();
 
 List<App> candidates = AppFilter.FilterApps(installedApps);
@@ -76,34 +74,46 @@ while (true)
             continue;
         }
 
-        // Check eligibility and add to list
-        List<App> eligibleApps = [];
+        // Write out the selected apps for removal
 
+        System.Console.WriteLine("\nApplication selected for removal:");
         foreach (App app in selectedApps)
         {
-            var eligibility = AppManager.CanRemove(app);
-            if (eligibility.Allowed)
+            System.Console.WriteLine($"- {app.Name}");
+        }
+
+        // Confirm if user wants the removal
+        System.Console.WriteLine("Confirm uninstallation? (y/n): ");
+
+        if(Console.ReadLine()?.ToLower() != "y")
+        {
+            System.Console.WriteLine("Removal cancelled.");
+            continue;
+        }
+
+        int removed = 0;
+        int failed = 0;
+
+        // If user wants the removal then call the removal function in AppManager for all selected apps
+        foreach (App app in selectedApps)
+        {
+            bool result = await AppManager.RemoveAppAsync(app);
+
+            if (result == true)
             {
-                eligibleApps.Add(app);
-                Console.WriteLine($"{app.Name}: {eligibility.Reason}");
+                // remove from installed apps
+                candidates.Remove(app);
+                removed++;
             }
             else
             {
-                Console.WriteLine($"{app.Name}: Not eligible({eligibility.Reason}).");
+                failed++;
             }
         }
 
-        // Show the applications that could be removed
-        Console.WriteLine("\nRemoval preview:");
-
-        foreach (App app in eligibleApps)
-        {
-            Console.WriteLine($"- {app.Name}");
-        }
-
-        Console.WriteLine($"\n{eligibleApps.Count} application(s) eligible.");
-
-        // No applications are uninstalled
+        Console.WriteLine("\n=== Removal Summary ===");
+        Console.WriteLine($"Successfully removed: {removed}");
+        Console.WriteLine($"Failed: {failed}");
     }
     else if (choice == "3")
     {
