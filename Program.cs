@@ -1,7 +1,5 @@
 ﻿// Empty list of apps that holds all user apps
-List<App> installedApps = await AppScanner.GetInstalledAppsAsync();
-
-List<App> candidates = AppFilter.FilterApps(installedApps);
+List<App> candidates = await RefreshAppsAsync();
 
 foreach (App app in candidates)
 {
@@ -115,8 +113,17 @@ while (true)
         Console.WriteLine("\n=== Removal Summary ===");
         Console.WriteLine($"Successfully removed: {removed}");
         Console.WriteLine($"Failed: {failed}");
+
+        // Refreshes candidates to ensure that eligible apps are accurate
+        candidates = await RefreshAppsAsync();
     }
     else if (choice == "3")
+    {
+        System.Console.WriteLine("Refreshing applications...");
+        candidates = await RefreshAppsAsync();
+        System.Console.WriteLine($"Found {candidates.Count} eligible applications.");
+    }
+    else if (choice == "4")
     {
         Console.WriteLine("Goodbye!");
         break;
@@ -125,4 +132,11 @@ while (true)
     {
         Console.WriteLine("Invalid option.");
     }
+}
+
+// Returns the list of eligible candidate applications
+static async Task<List<App>> RefreshAppsAsync()
+{
+    List<App> installedApps = await AppScanner.GetInstalledAppsAsync();
+    return AppFilter.FilterApps(installedApps);
 }
