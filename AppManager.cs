@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 
 class AppManager
 {
@@ -26,15 +27,14 @@ class AppManager
     }
 
     // Implementation for removing the app
-    public static async Task<bool> RemoveAppAsync(App app)
+    public static async Task<(bool Status, string Message)> RemoveAppAsync(App app)
     {
 
         // Check if the app can be removed
         var result = CanRemove(app);
         if (!result.Allowed)
         {
-            Console.WriteLine($"Cannot remove {app.Name}: {result.Reason}");
-            return false;
+            return (false, $"Cannot remove {app.Name}: {result.Reason}");
         }
 
         // PowerShell script to safely remove app and return 1 or 0 specifically.
@@ -116,19 +116,16 @@ class AppManager
             // If the exit code is not 0 then there is an error so display it and return false 
             if (process.ExitCode != 0)
             {
-                Console.WriteLine($"Error removing {app.Name}: {error}");
-                return false;
+                return (false, $"Error removing {app.Name}: {error}");
             }
 
             // if not error then display success message and return true
-            Console.WriteLine($"{app.Name} removed successfully.");
-            return true;
+            return (true, $"{app.Name} removed successfully.");
             
         }
         catch (Exception err)
         {
-            Console.WriteLine($"Error removing {app.Name}: {err.Message}");
-            return false;
+            return (false, $"Error removing {app.Name}: {err.Message}");
         }
     }
 }

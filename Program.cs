@@ -97,9 +97,10 @@ while (true)
         // If user wants the removal then call the removal function in AppManager for all selected apps
         foreach (App app in selectedApps)
         {
-            bool result = await AppManager.RemoveAppAsync(app);
+            var result = await AppManager.RemoveAppAsync(app);
+            System.Console.WriteLine(result.Message);
 
-            if (result == true)
+            if (result.Status == true)
             {
                 // remove from installed apps
                 candidates.Remove(app);
