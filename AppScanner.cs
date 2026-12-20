@@ -3,7 +3,7 @@ using System.Text.Json;
 
 class AppScanner
 {
-    public static async Task<List<App>> GetInstalledAppsAsync()
+    public static async Task<(bool Success, List<App> apps, string Message)> GetInstalledAppsAsync()
     {
         // PowerShell script to retrieve applications
         string script = """
@@ -74,20 +74,18 @@ class AppScanner
 
             if (process.ExitCode != 0)
             {
-                Console.WriteLine($"Scan failed: {error}");
-                return [];
+                return (false, [], $"Scan failed: {error}");
             }
 
             // Convert JSON into C# App objects
             List<App> apps =
                 JsonSerializer.Deserialize<List<App>>(output) ?? [];
 
-            return apps;
+            return (true, apps, "Scan successful");
         }
         catch (Exception err)
         {
-            Console.WriteLine($"Error: {err.Message}");
-            return [];
+            return (false, [], $"Scan failed; {err.Message}");
         }
     }
 }

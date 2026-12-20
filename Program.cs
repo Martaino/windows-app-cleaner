@@ -11,7 +11,8 @@ while (true)
     Console.WriteLine("\n=== Windows App Cleaner ===");
     Console.WriteLine("1. List and Select Applications");
     Console.WriteLine("2. Delete Selected Applications");
-    Console.WriteLine("3. Exit");
+    Console.WriteLine("3. Refresh Applications");
+    Console.WriteLine("4. Exit");
     Console.Write("Choose an option: ");
 
     string? choice = Console.ReadLine();
@@ -137,6 +138,6 @@ while (true)
 // Returns the list of eligible candidate applications
 static async Task<List<App>> RefreshAppsAsync()
 {
-    List<App> installedApps = await AppScanner.GetInstalledAppsAsync();
-    return AppFilter.FilterApps(installedApps);
+    var installedApps = await AppScanner.GetInstalledAppsAsync();
+    return AppFilter.FilterApps(installedApps.apps);
 }
