@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Net;
 
-class AppManager
+public class AppManager
 {
-    public static (bool Allowed, string Reason) CanRemove(App app)
+    public static (bool Allowed, string Reason) CanRemove(InstalledApp app)
     {
         // Is this package and allowed app
         if (!AppFilter.IsAllowed(app.PackageName))
@@ -27,7 +27,7 @@ class AppManager
     }
 
     // Implementation for removing the app
-    public static async Task<(bool Status, string Message)> RemoveAppAsync(App app)
+    public static async Task<(bool Status, string Message)> RemoveAppAsync(InstalledApp app)
     {
 
         // Check if the app can be removed

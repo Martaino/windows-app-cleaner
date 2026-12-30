@@ -1,7 +1,7 @@
 ﻿// Empty list of apps that holds all user apps
-List<App> candidates = await RefreshAppsAsync();
+List<InstalledApp> candidates = await RefreshAppsAsync();
 
-foreach (App app in candidates)
+foreach (InstalledApp app in candidates)
 {
     Console.WriteLine($"{app.Name} ({app.PackageName})");
 }
@@ -65,7 +65,7 @@ while (true)
     else if (choice == "2")
     {
         // Get all selected applications
-        List<App> selectedApps = candidates.Where(app => app.Selected).ToList();
+        List<InstalledApp> selectedApps = candidates.Where(app => app.Selected).ToList();
 
         if (selectedApps.Count == 0)
         {
@@ -76,7 +76,7 @@ while (true)
         // Write out the selected apps for removal
 
         System.Console.WriteLine("\nApplication selected for removal:");
-        foreach (App app in selectedApps)
+        foreach (InstalledApp app in selectedApps)
         {
             System.Console.WriteLine($"- {app.Name}");
         }
@@ -94,7 +94,7 @@ while (true)
         int failed = 0;
 
         // If user wants the removal then call the removal function in AppManager for all selected apps
-        foreach (App app in selectedApps)
+        foreach (InstalledApp app in selectedApps)
         {
             var result = await AppManager.RemoveAppAsync(app);
             System.Console.WriteLine(result.Message);
@@ -136,7 +136,7 @@ while (true)
 }
 
 // Returns the list of eligible candidate applications
-static async Task<List<App>> RefreshAppsAsync()
+static async Task<List<InstalledApp>> RefreshAppsAsync()
 {
     var installedApps = await AppScanner.GetInstalledAppsAsync();
     return AppFilter.FilterApps(installedApps.apps);

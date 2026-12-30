@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text.Json;
 
-class AppScanner
+public class AppScanner
 {
-    public static async Task<(bool Success, List<App> apps, string Message)> GetInstalledAppsAsync()
+    public static async Task<(bool Success, List<InstalledApp> apps, string Message)> GetInstalledAppsAsync()
     {
         // PowerShell script to retrieve applications
         string script = """
@@ -78,8 +78,8 @@ class AppScanner
             }
 
             // Convert JSON into C# App objects
-            List<App> apps =
-                JsonSerializer.Deserialize<List<App>>(output) ?? [];
+            List<InstalledApp> apps =
+                JsonSerializer.Deserialize<List<InstalledApp>>(output) ?? [];
 
             return (true, apps, "Scan successful");
         }

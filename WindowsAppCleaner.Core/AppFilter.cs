@@ -1,4 +1,4 @@
-class AppFilter
+public class AppFilter
 {
     // List of eligible removable apps
     private static readonly HashSet<string> removableApps = new(StringComparer.OrdinalIgnoreCase)
@@ -24,7 +24,7 @@ class AppFilter
         return removableApps.Contains(packageName);
     }
 
-    public static List<App> FilterApps(IEnumerable<App> apps)
+    public static List<InstalledApp> FilterApps(IEnumerable<InstalledApp> apps)
     {
         return apps.Where(app => IsAllowed(app.PackageName)).ToList();
     }

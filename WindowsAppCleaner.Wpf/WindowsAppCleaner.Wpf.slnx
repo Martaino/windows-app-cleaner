@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../WindowsAppCleaner.Console/WindowsAppCleaner.Console.csproj" />
+  <Project Path="../WindowsAppCleaner.Core/WindowsAppCleaner.Core.csproj" />
+  <Project Path="WindowsAppCleaner.Wpf.csproj" />
+</Solution>
